@@ -1,0 +1,18 @@
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -filer
+    ports:
+      - "8333:8333"   # S3 API (what our code talks to)
+      - "8888:8888"   # file browser (what you look at)
+    volumes:
+      - lake_data:/data
+
+  ingestor:
+    build: ./ingestion
+    env_file: .env
+    depends_on:
+      - seaweedfs
+
+volumes:
+  lake_data:
